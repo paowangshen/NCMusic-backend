@@ -1,178 +1,40 @@
-# 网易云音乐 API Enhanced
+# 网易云音乐后端 API 增强版（学习复刻项目）
+> 本项目为个人学习与技术展示用途，完整后端源码基于开源项目 **[NeteaseCloudMusicApiEnhanced/api-enhanced](sslocal://flow/file_open?url=https%3A%2F%2Fgithub.com%2FNeteaseCloudMusicApiEnhanced%2Fapi-enhanced&flow_extra=eyJsaW5rX3R5cGUiOiJjb2RlX2ludGVycHJldGVyIn0=)** 整理存档，未对核心业务逻辑进行修改，仅做学习备份与部署演示。
+> 所有代码版权归原作者所有，本项目严格遵循原项目 **MIT 开源协议**，仅用于个人学习、技术交流，禁止任何形式的商业使用。
 
 ---
 
-## 项目简介
+## 📌 项目说明
+### 项目背景
+本项目是我在前端全栈学习过程中，为深入理解 Node.js 后端架构、RESTful API 设计、前后端分离交互逻辑而学习的开源项目。通过完整复刻网易云音乐后端增强版服务，系统掌握了后端服务搭建、接口开发、工程化配置、多环境部署等全流程技术栈，为后续独立开发全栈项目打下了坚实基础。
 
-本项目为网易云音乐第三方 Node.js API，基于社区停更的原版 API 持续维护和升级，支持丰富的音乐相关接口，适合自建服务、二次开发和多平台部署(如果原版诈尸, 我会及时同步 or 归档)。
+### 原项目介绍
+本项目基于 **NeteaseCloudMusicApiEnhanced/api-enhanced** 二次整理，该项目是网易云音乐 Node.js API 服务的增强版，在原版 v4.28.0 基础上进行了重构与功能增强，是目前社区维护的高可用网易云音乐后端开源项目。
 
-## 快速开始
+### 技术栈
+- **运行环境**：Node.js
+- **开发语言**：JavaScript + TypeScript
+- **包管理**：pnpm / npm
+- **工程化工具**：ESLint、Prettier
+- **部署方案**：Vercel、Docker、云函数（SCF）
+- **测试框架**：单元测试
 
+### 核心功能
+- 音乐搜索、推荐歌单、热门榜单、新歌速递
+- 歌曲详情、歌词获取、播放地址生成、音质切换
+- 用户登录、个人信息管理、收藏/喜欢歌曲、歌单管理
+- 评论、点赞、私信、动态等社交功能
+- 电台、主播、有声书、播客等内容接口
+- 随机中文IP、日志增强等实用功能
+
+---
+
+## 🚀 快速开始
 ### 环境要求
+- Node.js >= 16.x
+- pnpm >= 7.x（或 npm/yarn）
 
-- Node.js 14 及以上
-- 推荐使用 pnpm 进行依赖管理
-
-### 安装
-
+### 安装依赖
 ```bash
-git clone https://github.com/neteasecloudmusicapienhanced/api-enhanced.git
-cd api
-pnpm i
-```
-
-### 启动服务
-
-```bash
-# 默认端口 3000
-node app.js
-
-# 指定端口（如 4000）
-PORT=4000 node app.js  # Mac/Linux
-set PORT=4000 && node app.js  # Windows
-```
-
-### 重要提示
-
-- 调用前请务必阅读文档的 [调用前须知](https://neteasecloudmusicapienhanced.js.org/#/?id=%e8%b0%83%e7%94%a8%e5%89%8d%e9%a1%bb%e7%9f%a5) 部分。
-- 推荐将敏感信息（如 cookie）通过部署平台的环境变量进行配置。
-
-## 在线体验与文档
-
-- [在线文档](https://neteasecloudmusicapienhanced.js.org/)
-- [NPM 包地址](https://www.npmjs.com/package/@neteasecloudmusicapienhanced/api)
-- [Dockerhub 主页](https://hub.docker.com/r/moefurina/ncm-api)
-
-## 常见部署方式
-
-- 推荐参考[在线文档](https://neteasecloudmusicapienhanced.js.org/)
-
-## Docker 部署说明
-
-本项目支持通过 Docker 一键部署，无需手动安装 Node.js 或依赖。
-
-### 1. 拉取镜像
-
-从 Docker Hub 拉取最新版本镜像：
-
-```bash
-docker pull moefurina/ncm-api:latest
-```
-
-或指定版本（与 package.json 中版本号一致）：
-
-```bash
-docker pull moefurina/ncm-api:4.29.0
-
-```
-
-### 2. 运行容器
-
-```bash
-docker run -d \
-  --name ncm-api \
-  -p 3000:3000 \
-  moefurina/ncm-api:latest
-```
-
-运行后访问 http://localhost:3000 即可使用 API。
-
-### 3. 环境变量
-
-| 变量名                     | 默认值                               | 说明                                                                           |
-| -------------------------- | ------------------------------------ | ------------------------------------------------------------------------------ |
-| **CORS_ALLOW_ORIGIN**      | `*`                                  | 允许跨域请求的域名。若需要限制，请指定具体域名（例如 `https://example.com`）。 |
-| **ENABLE_PROXY**           | `false`                              | 是否启用反向代理功能。                                                         |
-| **PROXY_URL**              | `https://your-proxy-url.com/?proxy=` | 代理服务地址。仅当 `ENABLE_PROXY=true` 时生效。                                |
-| **ENABLE_GENERAL_UNBLOCK** | `true`                               | 是否启用全局解灰（推荐开启）。开启后所有歌曲都尝试自动解锁。                   |
-| **ENABLE_FLAC**            | `true`                               | 是否启用无损音质（FLAC）。                                                     |
-| **SELECT_MAX_BR**          | `false`                              | 启用无损音质时，是否选择最高码率音质。                                         |
-| **UNBLOCK_SOURCE**         | `pyncmd,qq,bodian,migu,kugou,kuwo`   | 音源优先级列表（多个音源以逗号分隔）。                                         |
-| **FOLLOW_SOURCE_ORDER**    | `true`                               | 是否严格按照音源列表顺序进行匹配。                                             |
-
----
-
-### 4. 更新镜像
-
-更新到最新版本：
-
-```bash
-docker pull moefurina/ncm-api:latest
-docker stop ncm-api && docker rm ncm-api
-docker run -d -p 3000:3000 moefurina/ncm-api:latest
-```
-
-## Vercel 一键部署
-
-1. fork 本项目
-2. 在 Vercel 官网新建项目，导入 fork 的仓库
-3. 直接 Deploy
-
-## 腾讯云 Serverless 部署
-
-1. fork 本项目
-2. 在腾讯云 serverless 控制台新建 Web 应用，选择 Express 框架
-3. 代码仓库选择 fork 的项目，启动文件填写：
-   ```bash
-   #!/bin/bash
-   export PORT=9000
-   /var/lang/node16/bin/node app.js
-   ```
-4. 完成部署后，访问 API 网关的 URL 即可
-
-## Node.js 方式调用
-
-支持直接在 Node.js 项目中引入和调用，返回 Promise：
-
-```js
-const {
-  login_cellphone,
-  user_cloud,
-} = require('@neteasecloudmusicapienhanced/api')
-async function main() {
-  const result = await login_cellphone({ phone: '手机号', password: '密码' })
-  console.log(result)
-  const result2 = await user_cloud({ cookie: result.body.cookie })
-  console.log(result2.body)
-}
-main()
-```
-
-## TypeScript 支持
-
-```ts
-import { banner } from '@neteasecloudmusicapienhanced/api'
-banner({ type: 0 }).then((res) => console.log(res))
-```
-
-## 单元测试
-
-```bash
-pnpm test
-```
-
-## 主要功能特性
-
-- 登录/注册/验证码
-- 用户信息、歌单、动态、播放记录
-- 歌曲、专辑、歌手、MV、歌词、评论、排行榜
-- 搜索、推荐、私人 FM、签到、云盘
-- 歌曲解锁（解灰）、多音源支持（qq/bodian/kuwo/kugou/migu/pyncmd）
-  > 注意: 如果解灰出现问题, 本项目只是集成[UnblockNeteaseMusic](https://github.com/UnblockNeteaseMusic/server)的接口, 请在对应的仓库开启议题
-- 详细接口请见[在线文档](https://neteasecloudmusicapienhanced.js.org/)
-
-## 贡献与社区
-
-- 欢迎提交 PR、Issue 参与维护
-
-## SDK 生态
-
-| 语言   | 作者                                        | 地址                                                                                     | 类型   |
-| ------ | ------------------------------------------- | ---------------------------------------------------------------------------------------- | ------ |
-| Java   | [JackuXL](https://github.com/JackuXL)       | [NeteaseCloudMusicApi-SDK](https://github.com/JackuXL/NeteaseCloudMusicApi-SDK)          | 第三方 |
-| Java   | [1015770492](https://github.com/1015770492) | https://github.com/1015770492/yumbo-music-utils                                          | 第三方 |
-| Python | [盧瞳](https://github.com/2061360308)       | [NeteaseCloudMusic_PythonSDK](https://github.com/2061360308/NeteaseCloudMusic_PythonSDK) | 第三方 |
-
-## License
-
-[MIT License](https://github.com/MoeFurina/NeteaseCloudMusicApiEnhanced/blob/main/LICENSE)
+pnpm install
+# 或 npm install
